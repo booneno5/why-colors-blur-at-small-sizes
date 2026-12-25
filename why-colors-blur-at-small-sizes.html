@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Colors Blur Together at Small Sizes / 小尺寸下颜色为什么会糊成一团</title>
+<style>
+  :root{--ink:#20242b;--muted:#68707d;--paper:#f7f3ea;--card:#fffdf8;--line:#e3dac8;--accent:#b5502a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)}
+  main{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+  h1{font-size:clamp(26px,5vw,42px);line-height:1.15;margin:8px 0 10px}
+  .lede{color:var(--muted);line-height:1.7;max-width:42em}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0}
+  button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer}
+  button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slider{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .slider input{flex:1;accent-color:var(--accent)}
+  .size{font-variant-numeric:tabular-nums;font-weight:700;min-width:76px;text-align:right}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  h2{font-size:18px;margin:0 0 6px}
+  section p{color:var(--muted);line-height:1.65;margin:0 0 14px;font-size:14px}
+  .stage{min-height:150px;display:flex;align-items:center;justify-content:center;gap:14px;background:#fff;border:1px dashed var(--line);border-radius:14px;padding:14px}
+  .icon{flex:none;transition:width .15s,height .15s}
+  .note{margin-top:16px;background:#20242b;color:#f7f3ea;border-radius:18px;padding:20px;line-height:1.75}
+  .note b{color:#ffc98a}
+  .quiz{margin-top:16px}
+  .choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  #verdict{font-weight:700;margin-top:12px;min-height:1.5em}
+  .lang{margin-left:auto}
+  [data-lang="en"] .zh{display:none}
+  [data-lang="zh"] .en{display:none}
+</style>
+</head>
+<body data-lang="zh">
+<main>
+  <div class="bar" style="margin-top:0">
+    <span aria-hidden="true">🎨</span>
+    <span class="zh">Boone 的每日作业 · 可以直接动手试</span>
+    <span class="en">Boone's daily homework · try it yourself</span>
+    <span class="lang">
+      <button id="zhBtn" aria-pressed="true">中文</button>
+      <button id="enBtn" aria-pressed="false">English</button>
+    </span>
+  </div>
+  <h1><span class="zh">小尺寸下，颜色为什么会糊成一团？</span><span class="en">Why do colors blur together at small sizes?</span></h1>
+  <p class="lede">
+    <span class="zh">拖动下面的滑杆，把三组图标从 128 像素缩到 16 像素。注意看：哪一组先分不清，哪一组缩得很小还认得出来。原因不在颜色本身，而在眼睛还能不能把相邻的颜色分开。</span>
+    <span class="en">Drag the slider to shrink three sets of icons from 128 px to 16 px. Watch which set falls apart first, and which one stays readable. The problem is not the colors themselves — it is whether your eye can still separate neighbouring colors.</span>
+  </p>
+  <div class="slider">
+    <label for="size"><span class="zh">图标大小</span><span class="en">Icon size</span></label>
+    <input id="size" type="range" min="16" max="128" value="96" step="4">
+    <span class="size" id="sizeLabel">96 px</span>
+  </div>
+  <div class="bar" role="group" aria-label="view mode">
+    <button data-mode="color" aria-pressed="true"><span class="zh">原色</span><span class="en">Full color</span></button>
+    <button data-mode="value" aria-pressed="false"><span class="zh">只看明暗</span><span class="en">Value only</span></button>
+    <button data-mode="shape" aria-pressed="false"><span class="zh">只看轮廓</span><span class="en">Silhouette only</span></button>
+  </div>
+  <div class="grid">
+    <section>
+      <h2><span class="zh">一、颜色接近，明暗也接近</span><span class="en">1. Similar hues, similar value</span></h2>
+      <p><span class="zh">红、橙、黄听起来差很多，但明暗几乎一样。缩小时相邻像素被眼睛平均掉，边界先消失。</span><span class="en">Red, orange and yellow sound very different, but their lightness is nearly the same. When shrunk, neighbouring pixels get averaged by the eye and the borders vanish first.</span></p>
+      <div class="stage" id="stageA"></div>
+    </section>
+    <section>
+      <h2><span class="zh">二、颜色接近，明暗拉开</span><span class="en">2. Similar hues, value pulled apart</span></h2>
+      <p><span class="zh">还是同一家人颜色，只把深浅拉开。缩到很小，靠明暗台阶还能分出谁是谁。</span><span class="en">Still one family of colors, but the light-to-dark steps are pulled apart. Even tiny, the value steps keep them apart.</span></p>
+      <div class="stage" id="stageB"></div>
+    </section>
+    <section>
+      <h2><span class="zh">三、轮廓完全不同</span><span class="en">3. Completely different silhouettes</span></h2>
+      <p><span class="zh">颜色随便，形状一个圆、一个尖、一个方。轮廓是最后才丢的信息，所以小尺寸先保轮廓。</span><span class="en">The colors hardly matter here: one round, one pointed, one square. Silhouette is the last information to go, so protect it first at small sizes.</span></p>
+      <div class="stage" id="stageC"></div>
+    </section>
+  </div>
+  <section class="quiz">
+    <h2><span class="zh">试一试：缩到 24 像素，你还能认出中间那个吗？</span><span class="en">Try it: at 24 px, can you still name the middle one?</span></h2>
+    <p><span class="zh">先把滑杆拖到 24 像素左右，看第一组中间的图标，再选答案。</span><span class="en">Drag the slider to about 24 px, look at the middle icon in the first set, then pick.</span></p>
+    <div class="choices">
+      <button data-answer="wrong"><span class="zh">红色药瓶</span><span class="en">Red bottle</span></button>
+      <button data-answer="right"><span class="zh">橙色药瓶</span><span class="en">Orange bottle</span></button>
+      <button data-answer="wrong"><span class="zh">黄色药瓶</span><span class="en">Yellow bottle</span></button>
+    </div>
+    <p id="verdict" aria-live="polite"></p>
+  </section>
+  <div class="note">
+    <span class="zh"><b>我的结论：</b>小尺寸下先丢的不是颜色，是颜色之间的边界。画图标时先问三件事：轮廓能不能一眼认出，明暗有没有拉开台阶，细节是不是细到缩小时会被平均掉。三件都过关，颜色才轮到它说话。这是我画游戏小图标时反复吃亏后，真正想弄明白的一件事。</span>
+    <span class="en"><b>My conclusion:</b> at small sizes, what disappears first is not color but the border between colors. When drawing an icon, ask three things first: is the silhouette recognisable at a glance, are the value steps pulled apart, and is any detail so thin it will be averaged away when shrunk? Only when all three pass does color get its turn to speak. This is the thing I kept getting wrong with small game icons, and genuinely wanted to understand.</span>
+  </div>
+</main>
+<script>
+const sets = {
+  stageA: [
+    {shape:'bottle', fill:'#d94f30', detail:'#f2a03d'},
+    {shape:'bottle', fill:'#e8842c', detail:'#f5c04a'},
+    {shape:'bottle', fill:'#e8b93c', detail:'#f7dd7a'}
+  ],
+  stageB: [
+    {shape:'bottle', fill:'#7a2410', detail:'#b5502a'},
+    {shape:'bottle', fill:'#d96c2c', detail:'#f2a03d'},
+    {shape:'bottle', fill:'#f7dd7a', detail:'#fff3c4'}
+  ],
+  stageC: [
+    {shape:'orb', fill:'#3d7ea6', detail:'#bfe0f2'},
+    {shape:'gem', fill:'#7a4fa3', detail:'#d9c2f2'},
+    {shape:'crate', fill:'#4f7a3a', detail:'#c4e0a8'}
+  ]
+};
+let mode = 'color';
+function shade(hex){
+  const n = parseInt(hex.slice(1),16);
+  const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  const v = Math.round(0.299*r + 0.587*g + 0.114*b);
+  return 'rgb(' + v + ',' + v + ',' + v + ')';
+}
+function paint(hex){
+  if(mode === 'shape') return '#20242b';
+  if(mode === 'value') return shade(hex);
+  return hex;
+}
+function iconSVG(item, size){
+  const f = paint(item.fill), d = paint(item.detail);
+  const shapes = {
+    bottle: '<rect x="38" y="6" width="24" height="14" rx="3" fill="' + d + '"/><path d="M34 24h32l6 14v48a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V38z" fill="' + f + '"/><rect x="36" y="52" width="28" height="22" rx="3" fill="' + d + '"/>',
+    orb: '<circle cx="50" cy="54" r="38" fill="' + f + '"/><circle cx="36" cy="40" r="11" fill="' + d + '"/>',
+    gem: '<path d="M50 8 86 38 50 94 14 38z" fill="' + f + '"/><path d="M14 38h72M50 8 34 38l16 56 16-56z" fill="none" stroke="' + d + '" stroke-width="5"/>',
+    crate: '<rect x="14" y="22" width="72" height="64" rx="6" fill="' + f + '"/><path d="M14 44h72M14 66h72M38 22v64M62 22v64" stroke="' + d + '" stroke-width="6"/>'
+  };
+  return '<svg class="icon" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' + shapes[item.shape] + '</svg>';
+}
+function render(){
+  const size = Number(document.getElementById('size').value);
+  document.getElementById('sizeLabel').textContent = size + ' px';
+  for(const id of Object.keys(sets)){
+    document.getElementById(id).innerHTML = sets[id].map(item => iconSVG(item, size)).join('');
+  }
+}
+document.getElementById('size').addEventListener('input', render);
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    render();
+  });
+});
+function setLang(lang){
+  document.body.dataset.lang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('zhBtn').setAttribute('aria-pressed', String(lang === 'zh'));
+  document.getElementById('enBtn').setAttribute('aria-pressed', String(lang === 'en'));
+}
+document.getElementById('zhBtn').addEventListener('click', () => setLang('zh'));
+document.getElementById('enBtn').addEventListener('click', () => setLang('en'));
+setLang((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+document.querySelectorAll('[data-answer]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const zh = document.body.dataset.lang === 'zh';
+    const right = btn.dataset.answer === 'right';
+    document.getElementById('verdict').textContent = right
+      ? (zh ? '对了，是橙色。不过说实话，缩到 24 像素时它和左右两个已经很难分开了，这正是这一页想说的事。'
+            : 'Correct, it is orange. Honestly though, at 24 px it is already hard to tell from its neighbours — which is exactly the point of this page.')
+      : (zh ? '猜错了，是中间的橙色。猜错不怪你：第一组三只瓶子明暗太接近，缩小后边界先没了。'
+            : 'Not quite — it is the orange one in the middle. No blame: in the first set the values are so close that the borders disappear when shrunk.');
+  });
+});
+render();
+</script>
+</body>
+</html>
